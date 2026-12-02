@@ -1,0 +1,8 @@
+[tool.vercel]
+entrypoint = "main:app"
+
+[[tool.vercel.subscribers]]
+entrypoint = "atendimento.worker"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

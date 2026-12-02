@@ -1,0 +1,12 @@
+.git
+.venv
+.vercel
+.local-tools
+.private
+.env*
+node_modules
+__pycache__
+tests
+docs
+*.bundle
+PROMPT.md

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123c35">
+  <title>Central de atendimento · Aurora</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/app.js"></script>
+</head>
+<body class="app-page" data-view="contacts">
+  <header class="topbar">
+    <div class="brand"><span class="sun" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>Aurora</strong></div>
+    <span class="product-name">Atendimento</span>
+    <div class="account">
+      <span id="demo" class="demo" hidden>Demonstração <span>· envio simulado</span></span>
+      <span id="username" class="username"></span>
+      <button type="button" class="top-exit" id="logout" title="Sair do painel" aria-label="Sair do painel"><span data-icon="logout"></span></button>
+    </div>
+  </header>
+  <main class="workspace">
+    <div class="page-title">
+      <div><div class="channel"><span class="channel-dot"></span>WhatsApp Business</div><h1>Central de atendimento</h1></div>
+      <div class="page-actions">
+        <button id="open-company" class="soft mobile-company" aria-controls="company"><span data-icon="building"></span><span>Empresa</span></button>
+        <button id="bot-switch" class="bot-switch" role="switch" aria-label="Bot ligado/desligado" aria-checked="false" disabled><span class="switch-track" aria-hidden="true"></span><span id="bot-label">Carregando bot…</span></button>
+      </div>
+    </div>
+    <div class="desks">
+      <aside class="contacts pane" aria-labelledby="contacts-title">
+        <div class="pane-top"><div class="section-title"><span class="section-icon" data-icon="inbox"></span><h2 id="contacts-title">Conversas</h2></div><span class="tiny-count" id="contact-count">0</span></div>
+        <div class="list-tools">
+          <div class="search"><span data-icon="search"></span><input id="query" type="search" aria-label="Buscar por nome ou telefone" placeholder="Buscar nome ou telefone"></div>
+          <div class="filters" aria-label="Filtrar conversas">
+            <button id="all-filter" class="filter" type="button" aria-pressed="true">Todas</button>
+            <button id="unread-filter" class="filter" type="button" aria-pressed="false">Não lidas</button>
+          </div>
+        </div>
+        <div class="contact-list" id="contact-list" aria-label="Lista de contatos"></div>
+        <div class="panel-foot"><span class="sync-dot" id="sync-dot"></span><span id="sync">Conectando…</span></div>
+      </aside>
+      <section class="chat pane" aria-label="Conversa selecionada">
+        <div class="chat-empty" id="chat-empty"><span class="empty-icon" data-icon="chat"></span><h2>Selecione uma conversa</h2><p>As mensagens do contato aparecem aqui.</p><button type="button" class="soft back-list">Ver conversas</button></div>
+        <div class="conversation" id="conversation" hidden>
+          <div class="chat-head">
+            <button type="button" class="icon-button back-list" title="Voltar às conversas" aria-label="Voltar às conversas"><span data-icon="back"></span></button>
+            <div class="avatar large" id="active-avatar" aria-hidden="true"></div>
+            <div class="contact-title"><h2 id="active-name"></h2><span id="active-phone"></span></div>
+            <button class="soft takeover" id="owner-button" type="button"></button>
+          </div>
+          <div class="chat-status"><span class="owner-label"><span data-icon="headset"></span><span id="owner-label"></span></span><span id="window-label"></span></div>
+          <p id="handoff-reason" class="handoff-reason" hidden></p>
+          <div class="messages" id="messages" role="region" aria-label="Histórico de mensagens" tabindex="0"></div>
+          <form id="composer" class="composer">
+            <label class="visually-hidden" for="message-text">Resposta manual</label>
+            <textarea id="message-text" rows="2" maxlength="4096" placeholder="Escreva uma resposta…" required></textarea>
+            <div class="composer-bottom"><span id="compose-note"><span data-icon="person"></span>Resposta manual</span><button id="send" class="primary send" type="submit">Enviar <span data-icon="send"></span></button></div>
+          </form>
+        </div>
+      </section>
+      <aside class="company pane" id="company" aria-labelledby="company-title">
+        <div class="pane-top"><div class="section-title"><span class="section-icon" data-icon="building"></span><h2 id="company-title">Dados da empresa</h2></div><button id="close-company" type="button" class="icon-button" aria-label="Fechar dados da empresa"><span data-icon="close"></span></button></div>
+        <div class="company-tabs" role="tablist" aria-label="Dados da empresa">
+          <button type="button" role="tab" aria-controls="profile-panel" aria-selected="true" id="profile-tab">Ficha da empresa</button>
+          <button type="button" role="tab" aria-controls="preview-panel" aria-selected="false" tabindex="-1" id="preview-tab"><span data-icon="spark"></span>Testar IA</button>
+        </div>
+        <form class="profile-form company-scroll" id="profile-panel" role="tabpanel" aria-labelledby="profile-tab">
+          <label for="profile-nome">Nome da empresa</label><input id="profile-nome" name="nome" maxlength="180" required>
+          <label for="profile-descricao">Descrição</label><textarea id="profile-descricao" name="descricao" rows="3"></textarea>
+          <label for="profile-servicos">Serviços</label><textarea id="profile-servicos" name="servicos" rows="3"></textarea>
+          <label for="profile-precos">Preços</label><textarea id="profile-precos" name="precos" rows="2"></textarea>
+          <label for="profile-horarios">Horários</label><textarea id="profile-horarios" name="horarios" rows="2"></textarea>
+          <label for="profile-endereco">Endereço</label><textarea id="profile-endereco" name="endereco" rows="2"></textarea>
+          <label for="profile-politicas">Políticas</label><textarea id="profile-politicas" name="politicas" rows="3"></textarea>
+          <label for="profile-faq">Perguntas frequentes</label><textarea id="profile-faq" name="faq" rows="3"></textarea>
+          <label for="profile-tom">Tom de voz</label><textarea id="profile-tom" name="tom" rows="2"></textarea>
+        </form>
+        <div class="company-scroll preview-panel" id="preview-panel" role="tabpanel" aria-labelledby="preview-tab" hidden>
+          <p>Teste como a IA responderia com os dados que você acabou de editar.</p>
+          <form id="preview-form">
+            <label for="preview-question">Mensagem do cliente</label><textarea id="preview-question" rows="4" maxlength="4096" placeholder="Qual é o horário de atendimento?" required></textarea>
+            <button class="soft preview-submit" id="preview-submit" type="submit"><span data-icon="spark"></span>Gerar prévia</button>
+          </form>
+          <div id="preview-result" class="preview-result" role="status" hidden><h3>Prévia da resposta</h3><p id="preview-answer"></p></div>
+        </div>
+        <div class="company-footer"><span id="save-status" role="status"></span><button id="save-profile" type="submit" form="profile-panel" class="primary" disabled><span data-icon="save"></span>Salvar alterações</button></div>
+      </aside>
+    </div>
+  </main>
+  <div id="notice" class="notice" role="status" hidden><span id="notice-text"></span><button type="button" id="notice-close" aria-label="Fechar aviso">×</button></div>
+</body>
+</html>
