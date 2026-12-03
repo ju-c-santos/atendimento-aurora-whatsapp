@@ -1,3 +1,22 @@
+[project]
+name = "aurora-atendimento"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.165.0",
+    "uvicorn==0.55.0",
+    "psycopg[binary]==3.3.9",
+    "python-dotenv==1.2.4",
+    "vercel-queue[typed]==0.11.2",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["atendimento"]
+
 [tool.vercel]
 entrypoint = "main:app"
 

@@ -2,26 +2,62 @@
 
 Caixa de entrada em português para um número do WhatsApp Business. O painel reúne busca de contatos, histórico, respostas manuais e a ficha que orienta o bot. A integração usa FastAPI, PostgreSQL e a Cloud API oficial da Meta. A interface usa HTML, CSS e JavaScript e consulta as atualizações a cada cinco segundos enquanto está visível.
 
-## Experimentar localmente
+## 1. Baixar e instalar
 
-Use Python 3.12 e um PostgreSQL persistente com um banco destinado ao aplicativo. O usuário do banco precisa poder criar schemas nesse banco. Para uma instalação local de PostgreSQL, crie um banco chamado `aurora` e um usuário com uma senha própria. Configure a URL com o usuário e a senha dessa instalação.
-
-No PowerShell, a partir da raiz do repositório:
+Para experimentar no Windows, tenha Git, Python 3.12 e PostgreSQL. Se preferir executar o banco em um contêiner, instale também o Docker Desktop. A demonstração funciona sem conta da Meta, chave de IA ou número de telefone.
 
 ~~~powershell
+git clone https://github.com/ju-c-santos/atendimento-aurora-whatsapp.git
+cd atendimento-aurora-whatsapp
 py -3.12 -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-.venv/Scripts/python -c "import secrets; print(secrets.token_urlsafe(40))"
 ~~~
 
-No arquivo local `.env`, defina `DATABASE_URL`, `ADMIN_USER` e `ADMIN_PASSWORD` (mínimo de 16 caracteres). Gere valores independentes para `SESSION_SECRET` (mínimo de 32 caracteres) e `CRON_SECRET` com o último comando acima. Mantenha `DEMO_MODE=true` e `AI_PROVIDER=demo` para experimentar sem credenciais externas.
+Se já abriu o projeto neste computador, comece no comando `py -3.12 -m venv .venv`, dentro da pasta do projeto.
+
+## 2. Preparar o PostgreSQL
+
+**Com um banco existente**, use uma base dedicada e um usuário que possa criar schemas nela. Guarde a URL de conexão no formato `postgresql://USUARIO:SENHA@HOST:PORTA/BANCO`. Para um banco hospedado, use a URL TLS fornecida pelo provedor.
+
+**Com Docker**, execute os comandos abaixo uma vez no PowerShell. Eles criam um banco local, geram sua senha e preservam os dados no volume `aurora-dados`. A porta 5433 só aceita conexões deste computador.
+
+~~~powershell
+$senhaBanco = .venv/Scripts/python -c "import secrets; print(secrets.token_urlsafe(32))"
+docker run --name aurora-postgres -e POSTGRES_DB=aurora -e POSTGRES_USER=aurora -e "POSTGRES_PASSWORD=$senhaBanco" -p 127.0.0.1:5433:5432 -v aurora-dados:/var/lib/postgresql/data -d postgres:17
+$urlBanco = "postgresql://aurora:$senhaBanco@127.0.0.1:5433/aurora"
+~~~
+
+Em outro dia, use `docker start aurora-postgres` para religar esse mesmo banco.
+
+## 3. Configurar o acesso
+
+Execute no mesmo PowerShell. Se você optou por **um banco existente**, preencha `$urlBanco` com a URL dele antes deste bloco. Na opção Docker, a variável já está pronta. O bloco cria `.env` apenas na primeira execução e mostra a senha de acesso ao painel.
+
+~~~powershell
+if (-not $urlBanco) { throw 'Defina $urlBanco com a URL do seu PostgreSQL.' }
+if (Test-Path .env) { throw 'O arquivo .env já existe. Use as credenciais que estão nele.' }
+$senhaPainel = .venv/Scripts/python -c "import secrets; print(secrets.token_urlsafe(24))"
+$sessao = .venv/Scripts/python -c "import secrets; print(secrets.token_urlsafe(40))"
+$manutencao = .venv/Scripts/python -c "import secrets; print(secrets.token_urlsafe(40))"
+$config = (Get-Content .env.example) -replace '^DATABASE_URL=.*$', "DATABASE_URL=$urlBanco" -replace '^ADMIN_PASSWORD=$', "ADMIN_PASSWORD=$senhaPainel" -replace '^SESSION_SECRET=$', "SESSION_SECRET=$sessao" -replace '^CRON_SECRET=$', "CRON_SECRET=$manutencao"
+[IO.File]::WriteAllLines((Join-Path $PWD '.env'), [string[]]$config, [Text.UTF8Encoding]::new($false))
+Write-Output "Usuário do painel: operador"
+Write-Output "Senha do painel: $senhaPainel"
+~~~
+
+Guarde a senha. O arquivo `.env` permanece local e contém os quatro valores privados de acesso. Em uma configuração manual, use uma senha de pelo menos 16 caracteres e um segredo de sessão de pelo menos 32 caracteres.
+
+## 4. Abrir o painel
 
 ~~~powershell
 .venv/Scripts/python -m uvicorn main:app --host 127.0.0.1 --port 8000 --no-access-log
 ~~~
 
-Abra [o painel local](http://127.0.0.1:8000), entre com o usuário configurado e selecione uma conversa. A primeira operação autenticada aplica as migrações e carrega o Estúdio Aurora, uma empresa fictícia. O banco preserva alterações entre reinícios. A demonstração usa identificadores não discáveis, intercepta envios na camada de domínio e recusa webhooks externos. A prévia usa um simulador determinístico por padrão. Para testar um modelo local gratuito, selecione Ollama nas variáveis e instale o modelo. [Configuração do Ollama e da IA hospedada](docs/provedores.md)
+Abra [o painel local](http://127.0.0.1:8000), entre como `operador` com a senha gerada e selecione **Marina Alves**. O selo **Demonstração · envio simulado** identifica a sessão. Na primeira entrada, o aplicativo aplica as migrações e cria quatro contatos da empresa fictícia Estúdio Aurora. A demonstração usa identificadores não discáveis, intercepta envios e recusa webhooks externos.
+
+Para conferir o fluxo, altere **Preços** na ficha, abra **Testar IA** e pergunte “Quanto custa a oficina?”. Confira a prévia, volte à ficha e clique em **Salvar alterações**. Recarregue o painel para verificar a persistência. Em seguida, selecione Marina, clique em **Assumir atendimento** e envie uma resposta manual. Ela aparecerá identificada como simulada. Ao abrir a conversa de **Davi Ramos**, o envio estará bloqueado pela janela de 24 horas.
+
+Para encerrar o servidor, pressione **Ctrl+C**. Para voltar, inicie o PostgreSQL e execute o mesmo comando do Uvicorn. A prévia padrão é um simulador determinístico. O guia de provedores ensina a executar uma IA local gratuita com Ollama. [Configuração do Ollama e da IA hospedada](docs/provedores.md)
 
 ## Operar o painel
 

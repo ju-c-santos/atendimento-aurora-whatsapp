@@ -1,5 +1,2 @@
-fastapi>=0.115,<1
-uvicorn>=0.32,<1
-psycopg[binary]>=3.2,<4
-python-dotenv>=1,<2
-vercel-queue[typed]==0.11.2
+# Dependências do ambiente e da Vercel estão em pyproject.toml.
+.

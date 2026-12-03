@@ -5,6 +5,8 @@
 .private
 .env*
 node_modules
+build
+*.egg-info
 __pycache__
 tests
 docs
